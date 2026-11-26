@@ -732,7 +732,16 @@
             const handleSave = async (e) => {
                 e.preventDefault(); setSyncing(true);
                 const isManual = formData.categoria.includes("Ofício");
-                const recordsDaCategoria = formData.categoria === activeTab ? records : (globalCache[formData.categoria] || []);
+
+                let recordsDaCategoria = formData.categoria === activeTab ? records : (globalCache[formData.categoria] || []);
+                if (!editMode && !isManual) {
+                    try {
+                        recordsDaCategoria = await fetchCategoryData(formData.categoria);
+                        if (formData.categoria === activeTab) setRecords(recordsDaCategoria);
+                    } catch (err) {
+                        console.error("Falha ao buscar dados atualizados da planilha para calcular o próximo ID; usando dados em cache:", err);
+                    }
+                }
                 const maxId = recordsDaCategoria.reduce((max, r) => Math.max(max, parseInt(r.displayId) || 0), 0);
                 const nextSeq = String(maxId + 1).padStart(3, '0');
                 
